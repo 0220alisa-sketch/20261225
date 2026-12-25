@@ -201,42 +201,6 @@ function isMobileViewport() {
   return window.innerWidth <= 900 || ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
 }
 
-function applyMobileViewportStyles() {
-  if (!document.head.querySelector('#mobile-game-fix-style')) {
-    const style = document.createElement('style');
-    style.id = 'mobile-game-fix-style';
-    style.textContent = `
-      html, body {
-        touch-action: none;
-        overscroll-behavior: none;
-        -webkit-user-select: none;
-        user-select: none;
-        -webkit-touch-callout: none;
-      }
-      button, .rhythm-pad-btn, .pad-btn {
-        touch-action: manipulation;
-        -webkit-tap-highlight-color: transparent;
-      }
-      @media (max-width: 900px) {
-        #rhythm-quiz-options {
-          grid-template-columns: 1fr !important;
-        }
-        #rhythm-level-overlay .rhythm-pad-btn {
-          height: 68px !important;
-          font-size: 1.8rem !important;
-        }
-        #intro-dialogue-box .dialogue-avatar-frame,
-        #shop-dlg-avatar,
-        #fairy-dlg-img {
-          max-width: 128px;
-          max-height: 120px;
-        }
-      }
-    `;
-    document.head.appendChild(style);
-  }
-}
-
 function loadTitleGirls() {
   if (typeof loadImage !== 'function') return;
   titleGirl1Img = loadImage('assets/girl1.png', () => {}, () => { titleGirl1Img = null; });
@@ -303,7 +267,6 @@ function setup() {
   const cnv = createCanvas(windowWidth, windowHeight);
   cnv.style('position', 'fixed'); cnv.style('top', '0'); cnv.style('left', '0'); cnv.style('z-index', '1');
   noSmooth();
-  applyMobileViewportStyles();
   initWorldProps(); initSnowflakes(); setupMobilePadEvents();
   createAudioUnlockButton(); createTrackSkipButton(); createEPromptOverlay(); createTransitionOverlay();
   createIntroStoryUI(); createShopUI(); createFairyDialogueUI(); createRhythmOverlay();
@@ -343,7 +306,7 @@ function createAudioUnlockButton() {
   audioUnlockBtnEl = document.createElement('button');
   audioUnlockBtnEl.id = 'audio-unlock-btn';
   audioUnlockBtnEl.innerText = '♪ 點擊開聲';
-  audioUnlockBtnEl.style.cssText = `position:fixed;left:14px;top:14px;z-index:50;cursor:pointer;padding:8px 16px;border-radius:999px;border:2px solid #ffe08a;background:rgba(20,28,52,0.92);color:#ffe08a;font-weight:900;font-size:0.92rem;`;
+  audioUnlockBtnEl.style.cssText = `position:fixed;left:14px;top:calc(14px + env(safe-area-inset-top));z-index:110;cursor:pointer;padding:8px 16px;border-radius:999px;border:2px solid #ffe08a;background:rgba(20,28,52,0.92);color:#ffe08a;font-weight:900;font-size:0.92rem;`;
   audioUnlockBtnEl.onclick = unlockAndPlayAudio;
   document.body.appendChild(audioUnlockBtnEl);
 }
@@ -402,15 +365,15 @@ function createIntroStoryUI() {
   introOverlayEl.id = 'intro-story-overlay';
   introOverlayEl.style.cssText = `position:fixed;inset:0;z-index:36;display:none;pointer-events:none;font-family:'Noto Sans TC',sans-serif;`;
   introOverlayEl.innerHTML = `
-    <div id="intro-dialogue-box" style="display:none;pointer-events:auto;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(94vw,980px);max-height:48dvh;background:linear-gradient(180deg,rgba(55,65,81,0.96) 0%,rgba(31,41,55,0.98) 100%);border:3px solid #f2b5d4;border-radius:18px;padding:18px 22px 16px;color:#f9fafb;">
+    <div id="intro-dialogue-box" style="display:none;pointer-events:auto;position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(94vw,980px);max-height:48dvh;background:linear-gradient(180deg,rgba(55,65,81,0.96) 0%,rgba(31,41,55,0.98) 100%);border:3px solid #f2b5d4;border-radius:18px;padding:18px 22px 16px;color:#f9fafb;">
       <div class="dialogue-avatar-frame" style="position:absolute;left:18px;bottom:calc(100% + 4px);width:160px;height:142px;pointer-events:none;">
         <img id="intro-dlg-avatar" src="assets/bust_guide.png" style="width:100%;height:100%;object-fit:contain;" />
       </div>
       <div id="intro-dlg-speaker" style="color:#ffe38e;font-size:1.15rem;font-weight:900;margin-bottom:8px;">居民</div>
       <div id="intro-dlg-text" style="font-size:1.08rem;line-height:1.65;min-height:52px;margin:4px 0 14px;"></div>
       <div style="display:flex;justify-content:flex-end;gap:10px;">
-        <button id="intro-dlg-prev" style="cursor:pointer;font-weight:800;color:#f3f4f6;background:rgba(17,24,39,0.75);border:1.5px solid rgba(242,181,212,0.65);border-radius:999px;padding:8px 16px;">上一句</button>
-        <button id="intro-dlg-next" style="cursor:pointer;font-weight:900;color:#1f2937;background:linear-gradient(90deg,#ffe08a 0%,#f2b5d4 100%);border:none;border-radius:999px;padding:8px 22px;">下一句</button>
+        <button id="intro-dlg-prev" type="button" style="cursor:pointer;font-weight:800;color:#f3f4f6;background:rgba(17,24,39,0.75);border:1.5px solid rgba(242,181,212,0.65);border-radius:999px;padding:8px 16px;">上一句</button>
+        <button id="intro-dlg-next" type="button" style="cursor:pointer;font-weight:900;color:#1f2937;background:linear-gradient(90deg,#ffe08a 0%,#f2b5d4 100%);border:none;border-radius:999px;padding:8px 22px;">下一句</button>
       </div>
     </div>
   `;
@@ -537,7 +500,7 @@ function createTrackSkipButton() {
   if (trackSkipBtnEl) return;
   trackSkipBtnEl = document.createElement('button');
   trackSkipBtnEl.id = 'track-skip-btn'; trackSkipBtnEl.innerText = 'Skip → 飛碟';
-  trackSkipBtnEl.style.cssText = `position:fixed;right:18px;bottom:92px;z-index:32;display:none;cursor:pointer;padding:10px 20px;border-radius:999px;border:2px solid #ffe08a;background:linear-gradient(90deg,rgba(255,224,138,0.96) 0%,rgba(189,224,254,0.96) 100%);color:#141c33;font-weight:900;font-size:0.98rem;`;
+  trackSkipBtnEl.style.cssText = `position:fixed;right:18px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:32;display:none;cursor:pointer;padding:10px 20px;border-radius:999px;border:2px solid #ffe08a;background:linear-gradient(90deg,rgba(255,224,138,0.96) 0%,rgba(189,224,254,0.96) 100%);color:#141c33;font-weight:900;font-size:0.98rem;`;
   trackSkipBtnEl.onclick = () => { if (isPlayingTrack !== -1) skipTrackToUfo(isPlayingTrack); };
   document.body.appendChild(trackSkipBtnEl);
 }
@@ -558,8 +521,10 @@ function handleShopCanvasTap(px, py) {
   }
 }
 function mousePressed() { handleShopCanvasTap(mouseX, mouseY); }
-function touchStarted() {
+function touchStarted(e) {
+  if (e && e.target && e.target.tagName !== 'CANVAS') return true;
   if (touches && touches.length > 0) handleShopCanvasTap(touches[0].x, touches[0].y);
+  return true;
 }
 function windowResized() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -754,7 +719,7 @@ function createRhythmOverlay() {
         <div id="rhythm-score">分數：0</div>
         <div id="rhythm-quiz-prog">問答：0 / 3</div>
         <div id="rhythm-inspiration">✦ 靈感：0</div>
-        <button id="rhythm-exit-btn" style="cursor:pointer;padding:6px 12px;border-radius:999px;border:1.5px solid #f2b5d4;background:rgba(36,18,59,0.92);color:#fff;font-weight:700;">返回地圖</button>
+        <button id="rhythm-exit-btn" type="button" style="cursor:pointer;padding:6px 12px;border-radius:999px;border:1.5px solid #f2b5d4;background:rgba(36,18,59,0.92);color:#fff;font-weight:700;">返回地圖</button>
       </div>
     </div>
     <div id="rhythm-stage-wrap" style="position:relative;z-index:3;flex:1;min-height:0;display:flex;justify-content:center;align-items:stretch;overflow:hidden;padding:8px 12px 4px;">
@@ -769,7 +734,7 @@ function createRhythmOverlay() {
         <div style="width:min(94vw,480px);background:#1b2242;border:3px solid #ffe08a;border-radius:22px;padding:24px;text-align:center;">
           <div style="font-size:1.35rem;font-weight:900;color:#ffe08a;margin-bottom:10px;">🎵 操作說明</div>
           <p style="margin:0 0 20px;line-height:1.8;">在雪地奔跑躲避妖怪追擊時，使用下方按鍵或 <b>← ↓ ↑ →</b> 接音符，途中穿插 <b>3 題音樂問答</b>。</p>
-          <button id="rhythm-start-btn" style="cursor:pointer;padding:12px 36px;border-radius:999px;border:none;background:linear-gradient(90deg,#ffe08a 0%,#ff8fab 100%);color:#161d36;font-size:1.1rem;font-weight:900;">START</button>
+          <button id="rhythm-start-btn" type="button" style="cursor:pointer;padding:12px 36px;border-radius:999px;border:none;background:linear-gradient(90deg,#ffe08a 0%,#ff8fab 100%);color:#161d36;font-size:1.1rem;font-weight:900;">START</button>
         </div>
       </div>
       <div id="rhythm-effect-banner" style="display:none;position:absolute;left:50%;top:14%;transform:translateX(-50%);z-index:11;padding:8px 20px;border-radius:999px;background:rgba(14,18,36,0.92);border:2px solid #ffe08a;color:#ffe08a;font-weight:900;"></div>
@@ -794,17 +759,17 @@ function createRhythmOverlay() {
           <div style="font-size:1.45rem;font-weight:900;color:#ffe08a;margin-bottom:8px;">🎵 關卡完成！</div>
           <div id="rhythm-result-summary" style="font-size:1.05rem;line-height:1.7;margin-bottom:18px;"></div>
           <div style="display:flex;gap:12px;justify-content:center;">
-            <button id="rhythm-retry-btn" style="cursor:pointer;padding:10px 18px;border-radius:999px;border:none;background:#ffe08a;color:#1b2242;font-weight:900;">再玩一次</button>
-            <button id="rhythm-finish-btn" style="cursor:pointer;padding:10px 18px;border-radius:999px;border:2px solid #bde0fe;background:transparent;color:#fff;font-weight:800;">回雪地地圖</button>
+            <button id="rhythm-retry-btn" type="button" style="cursor:pointer;padding:10px 18px;border-radius:999px;border:none;background:#ffe08a;color:#1b2242;font-weight:900;">再玩一次</button>
+            <button id="rhythm-finish-btn" type="button" style="cursor:pointer;padding:10px 18px;border-radius:999px;border:2px solid #bde0fe;background:transparent;color:#fff;font-weight:800;">回雪地地圖</button>
           </div>
         </div>
       </div>
     </div>
     <div style="position:relative;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:8px 14px calc(14px + env(safe-area-inset-bottom));background:rgba(10,13,26,0.92);">
-      <button class="rhythm-pad-btn" data-dir="left" style="height:62px;border-radius:16px;border:2px solid #bde0fe;background:#23315c;color:#fff;font-size:1.6rem;font-weight:900;cursor:pointer;">←</button>
-      <button class="rhythm-pad-btn" data-dir="down" style="height:62px;border-radius:16px;border:2px solid #ffd6e4;background:#23315c;color:#fff;font-size:1.6rem;font-weight:900;cursor:pointer;">↓</button>
-      <button class="rhythm-pad-btn" data-dir="up" style="height:62px;border-radius:16px;border:2px solid #ffe08a;background:#23315c;color:#fff;font-size:1.6rem;font-weight:900;cursor:pointer;">↑</button>
-      <button class="rhythm-pad-btn" data-dir="right" style="height:62px;border-radius:16px;border:2px solid #cdb4db;background:#23315c;color:#fff;font-size:1.6rem;font-weight:900;cursor:pointer;">→</button>
+      <button class="rhythm-pad-btn" data-dir="left" type="button" style="height:62px;border-radius:16px;border:2px solid #bde0fe;background:#23315c;color:#fff;font-size:1.6rem;font-weight:900;cursor:pointer;">←</button>
+      <button class="rhythm-pad-btn" data-dir="down" type="button" style="height:62px;border-radius:16px;border:2px solid #ffd6e4;background:#23315c;color:#fff;font-size:1.6rem;font-weight:900;cursor:pointer;">↓</button>
+      <button class="rhythm-pad-btn" data-dir="up" type="button" style="height:62px;border-radius:16px;border:2px solid #ffe08a;background:#23315c;color:#fff;font-size:1.6rem;font-weight:900;cursor:pointer;">↑</button>
+      <button class="rhythm-pad-btn" data-dir="right" type="button" style="height:62px;border-radius:16px;border:2px solid #cdb4db;background:#23315c;color:#fff;font-size:1.6rem;font-weight:900;cursor:pointer;">→</button>
     </div>
   `;
   document.body.appendChild(rhythmOverlayEl);
@@ -991,6 +956,7 @@ function openRhythmQuiz() {
   optsWrap.innerHTML = '';
   qData.opts.forEach((optText, idx) => {
     const btn = document.createElement('button');
+    btn.type = 'button';
     btn.className = 'rhythm-opt-btn'; btn.dataset.optIdx = idx; btn.innerText = optText;
     btn.style.cssText = `cursor:pointer;padding:12px;border-radius:14px;border:2px solid #bde0fe;background:#26315e;color:#fff;font-weight:800;text-align:left;`;
     btn.onclick = () => submitRhythmQuizAnswer(idx === qData.ans);
@@ -1013,6 +979,7 @@ function renderRhythmShopItemButtons(qData) {
   wrap.innerHTML = '';
   const addBtn = (label, disabled, onClick) => {
     const b = document.createElement('button');
+    b.type = 'button';
     b.innerText = label; b.disabled = disabled;
     b.style.cssText = `cursor:${disabled ? 'not-allowed' : 'pointer'};opacity:${disabled ? '0.45' : '1'};padding:6px 12px;border-radius:999px;border:1.5px solid #ffe08a;background:rgba(255,224,138,0.14);color:#ffe08a;font-weight:800;font-size:0.84rem;`;
     b.onclick = onClick; wrap.appendChild(b);
@@ -1122,15 +1089,15 @@ function createFairyDialogueUI() {
   fairyDialogueEl = document.createElement('div');
   fairyDialogueEl.style.cssText = `position:fixed;inset:0;z-index:40;display:none;font-family:'Noto Sans TC',sans-serif;`;
   fairyDialogueEl.innerHTML = `
-    <div style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(94vw,900px);max-height:48dvh;background:rgba(20,28,54,0.96);border:3px solid #bde0fe;border-radius:22px;padding:20px 22px 18px;color:#f8fbff;">
+    <div style="position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(94vw,900px);max-height:48dvh;background:rgba(20,28,54,0.96);border:3px solid #bde0fe;border-radius:22px;padding:20px 22px 18px;color:#f8fbff;">
       <div class="dialogue-avatar-frame" style="position:absolute;left:18px;bottom:calc(100% + 4px);width:160px;height:142px;pointer-events:none;">
         <img id="fairy-dlg-img" class="dialogue-bust-avatar" src="assets/piano.png" style="width:100%;height:100%;object-fit:contain;" />
       </div>
       <div id="fairy-dlg-speaker" style="color:#ffe08a;font-size:1.12rem;font-weight:900;margin-bottom:8px;">鋼琴妖怪</div>
       <div id="fairy-dlg-text" style="font-size:1.06rem;line-height:1.62;min-height:48px;margin-bottom:14px;"></div>
       <div style="display:flex;justify-content:space-between;gap:10px;">
-        <button id="fairy-dlg-close" style="cursor:pointer;padding:8px 18px;border-radius:999px;border:1.5px solid #bde0fe;background:transparent;color:#bde0fe;font-weight:800;">離開</button>
-        <button id="fairy-dlg-next" style="cursor:pointer;padding:8px 20px;border-radius:999px;border:none;background:#ffe08a;color:#162238;font-weight:900;">繼續</button>
+        <button id="fairy-dlg-close" type="button" style="cursor:pointer;padding:8px 18px;border-radius:999px;border:1.5px solid #bde0fe;background:transparent;color:#bde0fe;font-weight:800;">離開</button>
+        <button id="fairy-dlg-next" type="button" style="cursor:pointer;padding:8px 20px;border-radius:999px;border:none;background:#ffe08a;color:#162238;font-weight:900;">繼續</button>
       </div>
     </div>
   `;
@@ -1170,21 +1137,21 @@ function fadeAndRun(callback) {
 function createEPromptOverlay() { if (ePromptEl) return; ePromptEl = document.createElement('div'); ePromptEl.style.cssText = `position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(24,15,42,0.92);color:#ffe08a;border:2px solid #f2b5d4;border-radius:999px;padding:8px 20px;font-weight:700;z-index:26;pointer-events:none;display:none;white-space:nowrap;`; document.body.appendChild(ePromptEl); }
 
 function createShopUI() {
-  if (!shopExitBtnEl) { shopExitBtnEl = document.createElement('button'); shopExitBtnEl.innerText = '← 推門回到雪地'; shopExitBtnEl.style.cssText = `position:fixed;top:calc(14px + env(safe-area-inset-top));left:14px;z-index:28;display:none;cursor:pointer;padding:8px 16px;border-radius:999px;border:2px solid #f2b5d4;background:rgba(34,20,56,0.92);color:#fff3e6;font-weight:700;`; shopExitBtnEl.onclick = exitMagicShop; document.body.appendChild(shopExitBtnEl); }
+  if (!shopExitBtnEl) { shopExitBtnEl = document.createElement('button'); shopExitBtnEl.type = 'button'; shopExitBtnEl.innerText = '← 推門回到雪地'; shopExitBtnEl.style.cssText = `position:fixed;top:calc(14px + env(safe-area-inset-top));left:14px;z-index:28;display:none;cursor:pointer;padding:8px 16px;border-radius:999px;border:2px solid #f2b5d4;background:rgba(34,20,56,0.92);color:#fff3e6;font-weight:700;`; shopExitBtnEl.onclick = exitMagicShop; document.body.appendChild(shopExitBtnEl); }
   if (!shopHudEl) { shopHudEl = document.createElement('div'); shopHudEl.style.cssText = `position:fixed;top:calc(62px + env(safe-area-inset-top));right:14px;z-index:28;display:none;pointer-events:none;padding:8px 16px;border-radius:999px;border:2px solid #f2b5d4;background:rgba(24,15,42,0.92);color:#ffe08a;font-weight:800;`; document.body.appendChild(shopHudEl); }
   if (!shopToastEl) { shopToastEl = document.createElement('div'); shopToastEl.style.cssText = `position:fixed;left:50%;top:114px;transform:translateX(-50%);z-index:65;display:none;pointer-events:none;padding:8px 22px;border-radius:999px;background:linear-gradient(90deg,#ffe08a,#f2b5d4);color:#24123b;font-weight:800;`; document.body.appendChild(shopToastEl); }
   if (!shopDialogueEl) {
     shopDialogueEl = document.createElement('div'); shopDialogueEl.style.cssText = `position:fixed;inset:0;z-index:35;display:none;font-family:'Noto Sans TC',sans-serif;`;
     shopDialogueEl.innerHTML = `
-      <div style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(94vw,980px);max-height:48dvh;background:rgba(31,41,55,0.98);border:3px solid #f2b5d4;border-radius:18px;padding:18px 22px 16px;color:#f9fafb;">
+      <div style="position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(94vw,980px);max-height:48dvh;background:rgba(31,41,55,0.98);border:3px solid #f2b5d4;border-radius:18px;padding:18px 22px 16px;color:#f9fafb;">
         <div class="dialogue-avatar-frame" style="position:absolute;left:18px;bottom:calc(100% + 4px);width:160px;height:142px;pointer-events:none;">
           <img id="shop-dlg-avatar" class="dialogue-bust-avatar" src="assets/bust_keeper.png" style="width:100%;height:100%;object-fit:contain;" />
         </div>
         <div id="shop-dlg-speaker" style="color:#ffe38e;font-size:1.15rem;font-weight:900;margin-bottom:8px;">魔法樂器行老闆</div>
         <div id="shop-dlg-text" style="font-size:1.06rem;line-height:1.65;min-height:52px;margin-bottom:14px;"></div>
         <div style="display:flex;justify-content:flex-end;gap:10px;">
-          <button id="shop-dlg-prev" style="cursor:pointer;padding:8px 16px;border-radius:999px;border:1.5px solid #f2b5d4;background:transparent;color:#fff;font-weight:800;">上一句</button>
-          <button id="shop-dlg-next" style="cursor:pointer;padding:8px 22px;border-radius:999px;border:none;background:linear-gradient(90deg,#ffe08a,#f2b5d4);color:#1f2937;font-weight:900;">下一句</button>
+          <button id="shop-dlg-prev" type="button" style="cursor:pointer;padding:8px 16px;border-radius:999px;border:1.5px solid #f2b5d4;background:transparent;color:#fff;font-weight:800;">上一句</button>
+          <button id="shop-dlg-next" type="button" style="cursor:pointer;padding:8px 22px;border-radius:999px;border:none;background:linear-gradient(90deg,#ffe08a,#f2b5d4);color:#1f2937;font-weight:900;">下一句</button>
         </div>
       </div>
     `;
