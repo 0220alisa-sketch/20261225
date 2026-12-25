@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小小音樂家</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="libraries/p5.min.js"></script>
+  <script src="libraries/p5.sound.min.js"></script>
+</head>
+<body>
+  <!-- 首頁：夢幻冬季像素 RPG 主選單 -->
+  <div id="title-screen">
+    <div class="title-header">
+      <span class="title-clef" aria-hidden="true">𝄞</span>
+      <h1 class="title-logo">小小音樂家</h1>
+    </div>
+
+    <div class="signpost-menu" role="group" aria-label="主選單">
+      <div class="signpost-pole" aria-hidden="true"></div>
+      <div class="title-buttons">
+        <button id="start-btn" class="wood-sign sign-start" type="button" onclick="openCharSelect()">
+          <span class="sign-icon" aria-hidden="true">▶</span>
+          <span class="sign-label">開始遊戲</span>
+        </button>
+        <button id="settings-btn" class="wood-sign sign-settings" type="button" onclick="openSettings()">
+          <span class="sign-icon" aria-hidden="true">⚙</span>
+          <span class="sign-label">設定</span>
+        </button>
+        <button id="fs-title-btn" class="wood-sign sign-fullscreen" type="button" onclick="toggleFullscreen()">
+          <span class="sign-icon" aria-hidden="true">⛶</span>
+          <span class="sign-label">全螢幕</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 角色暱稱設定畫面 -->
+  <div id="char-screen" class="hidden">
+    <div class="char-card">
+      <h2>設定你的音樂家暱稱</h2>
+      <input id="nickname-input" type="text" maxlength="12" placeholder="輸入暱稱（預設：小小音樂家）" />
+      <div class="char-actions">
+        <button type="button" onclick="backToTitle()">返回首頁</button>
+        <button type="button" class="primary" onclick="startGame()">開始</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HUD 操作提示與設定按鈕 -->
+  <div id="key-hints" class="hidden">WASD / 方向鍵移動 · E 互動 / 進店 · 靠近音符盒播放旋律</div>
+  <button id="hud-settings-btn" class="hidden" type="button" onclick="openSettings()">⚙ 設定</button>
+
+  <!-- 關卡頁占位（由 sketch.js 疊加音遊覆蓋層控制） -->
+  <div id="level-page" class="hidden"></div>
+
+  <!-- 手機／平板虛擬方向鍵 -->
+  <div id="mobile-controls" class="hidden">
+    <button class="pad-btn" data-dir="up" type="button">↑</button>
+    <button class="pad-btn" data-dir="left" type="button">←</button>
+    <button class="pad-btn" data-dir="down" type="button">↓</button>
+    <button class="pad-btn" data-dir="right" type="button">→</button>
+  </div>
+
+  <!-- 設定 Modal -->
+  <div id="settings-modal" class="hidden">
+    <div class="modal-card">
+      <h3>音量與畫面設定</h3>
+      <label>
+        背景音樂（BGM）：<span id="bgm-val">70%</span>
+        <input id="bgm-slider" type="range" min="0" max="1" step="0.05" value="0.7" oninput="updateVolumes()" />
+      </label>
+      <label>
+        音效（SFX）：<span id="sfx-val">70%</span>
+        <input id="sfx-slider" type="range" min="0" max="1" step="0.05" value="0.7" oninput="updateVolumes()" />
+      </label>
+      <div class="modal-actions">
+        <button id="fs-btn" type="button" onclick="toggleFullscreen()">⛶ 全螢幕</button>
+        <button type="button" class="primary" onclick="closeSettings()">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="sketch.js"></script>
+</body>
+</html>
