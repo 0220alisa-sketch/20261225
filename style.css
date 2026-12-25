@@ -6,19 +6,39 @@ body {
   font-family: 'Noto Sans TC', 'PingFang TC', sans-serif;
   background: #10254a;
   color: #ffffff;
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 canvas {
   display: block;
+  pointer-events: auto;
+  touch-action: none;
 }
 
 .hidden {
   display: none !important;
 }
 
+/* 確保所有按鈕在手機與平板上一定點得到 */
+button,
+.rhythm-pad-btn,
+.pad-btn,
+#title-screen button,
+#char-screen button,
+#hud-settings-btn,
+#audio-unlock-btn {
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
 /* 首頁：使用完整冬季像素 RPG 主視覺 */
 body.title-mode { background: #142d70; }
-body.title-mode canvas { display: none !important; }
+body.title-mode canvas { display: none !important; pointer-events: none !important; }
 #title-screen:not(.hidden) {
   position: fixed !important; inset: 0 !important; z-index: 20 !important;
   display: block !important; overflow: hidden; background-color: #142d70;
@@ -38,6 +58,7 @@ body.title-mode canvas { display: none !important; }
   border-radius: 0 !important; background: transparent !important;
   box-shadow: none !important; color: transparent !important; opacity: 0 !important;
   cursor: pointer; pointer-events: auto !important; transform: none !important;
+  z-index: 30 !important;
 }
 #title-screen .wood-sign::before, #title-screen .wood-sign::after,
 #title-screen .wood-sign .sign-icon, #title-screen .wood-sign .sign-label {
@@ -49,16 +70,16 @@ body.title-mode canvas { display: none !important; }
 #title-screen #fs-title-btn { left: 48%; top: 71%; width: 27%; height: 14%; }
 @media (max-width: 820px) {
   #title-screen:not(.hidden) { background-size: auto 100%; }
-  #title-screen #start-btn { left: 45%; top: 38%; width: 42%; height: 15%; }
-  #title-screen #settings-btn { left: 46%; top: 55%; width: 36%; height: 14%; }
-  #title-screen #fs-title-btn { left: 46%; top: 71%; width: 36%; height: 14%; }
+  #title-screen #start-btn { left: 42%; top: 37%; width: 46%; height: 16%; }
+  #title-screen #settings-btn { left: 44%; top: 55%; width: 40%; height: 14%; }
+  #title-screen #fs-title-btn { left: 44%; top: 71%; width: 40%; height: 14%; }
 }
 
 /* 角色暱稱畫面 */
 #char-screen {
   position: fixed;
   inset: 0;
-  z-index: 25;
+  z-index: 90;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -93,6 +114,8 @@ body.title-mode canvas { display: none !important; }
   color: #ffffff;
   font-size: 1rem;
   margin-bottom: 18px;
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 .char-actions,
@@ -134,6 +157,7 @@ button {
   background: transparent !important;
   box-shadow: none !important;
   border-radius: 0 !important;
+  pointer-events: none !important;
 }
 
 #intro-dlg-avatar,
@@ -153,7 +177,7 @@ button {
 #key-hints {
   position: fixed;
   left: 50%;
-  bottom: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
   z-index: 22;
   padding: 7px 18px;
@@ -161,7 +185,7 @@ button {
   background: rgba(18, 26, 48, 0.88);
   border: 1.5px solid rgba(189, 224, 254, 0.65);
   color: #ffe08a;
-  font-size: 0.88rem;
+  font-size: 0.85rem;
   font-weight: 700;
   pointer-events: none;
   white-space: nowrap;
@@ -169,9 +193,9 @@ button {
 
 #hud-settings-btn {
   position: fixed;
-  top: 16px;
-  right: 18px;
-  z-index: 28;
+  top: calc(14px + env(safe-area-inset-top));
+  right: 16px;
+  z-index: 100;
   cursor: pointer;
   padding: 8px 16px;
   border-radius: 999px;
@@ -184,21 +208,21 @@ button {
 /* 手機方向鍵 */
 #mobile-controls {
   position: fixed;
-  left: 18px;
-  bottom: 22px;
-  z-index: 25;
+  left: 16px;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 95;
   display: grid;
-  grid-template-columns: repeat(3, 54px);
-  grid-template-rows: repeat(2, 54px);
+  grid-template-columns: repeat(3, 56px);
+  grid-template-rows: repeat(2, 56px);
   gap: 6px;
 }
 
 #mobile-controls .pad-btn {
   border-radius: 14px;
   border: 2px solid #bde0fe;
-  background: rgba(20, 32, 60, 0.85);
+  background: rgba(20, 32, 60, 0.88);
   color: #ffffff;
-  font-size: 1.35rem;
+  font-size: 1.4rem;
   font-weight: 900;
   cursor: pointer;
 }
@@ -212,7 +236,7 @@ button {
 #settings-modal {
   position: fixed;
   inset: 0;
-  z-index: 70;
+  z-index: 120;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -403,18 +427,18 @@ button {
   50% { transform: translate(-3px, 2px); }
 }
 
-@media (max-width: 820px) {
-  #title-screen .signpost-menu {
-    right: 50%;
-    top: 40%;
-    transform: translateX(50%);
-    width: min(86vw, 350px);
+@media (max-width: 900px) {
+  #rhythm-quiz-options {
+    grid-template-columns: 1fr !important;
   }
-  #title-screen .signpost-pole {
-    display: none;
+  #rhythm-level-overlay .rhythm-pad-btn {
+    height: 68px !important;
+    font-size: 1.8rem !important;
   }
-  .wood-sign {
-    min-height: 64px;
-    padding: 10px 18px;
+  #intro-dialogue-box .dialogue-avatar-frame,
+  #shop-dlg-avatar,
+  #fairy-dlg-img {
+    max-width: 128px;
+    max-height: 120px;
   }
 }
